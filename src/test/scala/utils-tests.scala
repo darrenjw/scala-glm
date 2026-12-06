@@ -125,4 +125,27 @@ class UtilsSpec extends AnyFlatSpec {
     assert(mnorm(dct2(dct2(Mat), true) - Mat) < tol)
   }
 
+  "tCDF" should "match R's pt for positive and negative t" in {
+    val R = org.ddahl.rscala.RClient()
+    List(-25.0, -2.0, -0.3, 0.0, 0.3, 2.0, 25.0).foreach { t =>
+      assert(abs(tCDF(t, 7.0) - R.evalD0(s"pt($t, 7)")) < 1e-10)
+    }
+  }
+
+  "tPValue" should "be accurate in the extreme tail" in {
+    val R = org.ddahl.rscala.RClient()
+    List(-40.0, -5.0, 5.0, 40.0).foreach { t =>
+      val rp = R.evalD0(s"2*pt(-abs($t), 7)")
+      assert(abs(log(tPValue(t, 7.0)) - log(rp)) < 1e-8)
+    }
+  }
+
+  "zPValue" should "be accurate in the extreme tail" in {
+    val R = org.ddahl.rscala.RClient()
+    List(-12.0, 0.5, 12.0).foreach { z =>
+      val rp = R.evalD0(s"2*pnorm(-abs($z))")
+      assert(abs(log(zPValue(z)) - log(rp)) < 1e-8)
+    }
+  }
+
 }

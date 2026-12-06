@@ -98,6 +98,24 @@ class LmSpec extends AnyFlatSpec {
     assert(norm(mod.predict().se - rPredSe) <= 0.0001)
   }
 
+  it should "give small p-values accurately, matching R" in {
+    val x = DenseVector.tabulate(30)(i => i.toDouble / 3.0)
+    val y =
+      DenseVector.tabulate(30)(i => 1.0 + 2.0 * x(i) + 0.3 * math.sin(7.0 * i))
+    val mod = Lm(y, x.toDenseMatrix.t, List("x"))
+    val R = org.ddahl.rscala.RClient()
+    R.eval("y = %-", y.toArray)
+    R.eval("x = %-", x.toArray)
+    R.eval("mod = lm(y~x)")
+    val rP = DenseVector[Double](R.evalD1("summary(mod)$coefficients[,4]"))
+    assert(rP(1) > 0.0 && rP(1) < 1e-20)
+    assert(max(abs(log(mod.p) - log(rP))) < 1e-6)
+    val rPf = R.evalD0(
+      "with(summary(mod), pf(fstatistic[1], fstatistic[2], fstatistic[3], lower.tail=FALSE))"
+    )
+    assert(abs(log(mod.pf) - log(rPf)) < 1e-6)
+  }
+
 }
 
 // eof

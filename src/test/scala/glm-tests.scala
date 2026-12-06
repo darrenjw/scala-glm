@@ -148,6 +148,23 @@ class GlmSpec extends AnyFlatSpec {
     assert(norm(mod.predict(response = true).se - rPredRespSe) <= 0.001)
   }
 
+  it should "give small p-values accurately, matching R" in {
+    val x = DenseVector.tabulate(40)(i => i.toDouble / 10.0)
+    val y = DenseVector.tabulate(40)(i =>
+      math
+        .round(math.exp(1.0 + 0.5 * x(i)) * (1.0 + 0.3 * math.sin(7.0 * i)))
+        .toDouble
+    )
+    val mod = Glm(y, x.toDenseMatrix.t, List("x"), PoissonGlm)
+    val R = org.ddahl.rscala.RClient()
+    R.eval("y = %-", y.toArray)
+    R.eval("x = %-", x.toArray)
+    R.eval("mod = glm(y~x,family=poisson())")
+    val rP = DenseVector[Double](R.evalD1("summary(mod)$coefficients[,4]"))
+    assert(rP(1) > 0.0 && rP(1) < 1e-20)
+    assert(max(abs(log(mod.p) - log(rP))) < 1e-4)
+  }
+
 }
 
 // eof

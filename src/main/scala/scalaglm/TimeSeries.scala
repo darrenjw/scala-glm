@@ -85,7 +85,7 @@ object TimeSeries {
   def correlationMat(x: DMD, centre: Boolean = true): DMD = {
     val varMat = varianceMat(x, centre)
     val sd = sqrt(diag(varMat))
-    val colScaled = x(*, ::) /:/ sd
+    val colScaled = varMat(*, ::) /:/ sd
     colScaled(::, *) /:/ sd
   }
 

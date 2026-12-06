@@ -1,6 +1,6 @@
 # Makefile
 
-SCALA_VERSION=3.3.4
+SCALA_VERSION=3.9.0
 
 
 FORCE:
@@ -8,7 +8,7 @@ FORCE:
 
 docs: FORCE
 	sbt doc mdoc
-	cp -r target/scala-$(SCALA_VERSION)/api/* docs/
+	cp -r target/out/jvm/scala-$(SCALA_VERSION)/scala-glm/api/* docs/
 	git add docs/*
 
 edit:

@@ -208,16 +208,33 @@ object Utils {
   /** The CDF of the t-distribution
     */
   def tCDF(t: Double, df: Double): Double = {
-    val xt = df / (t * t + df)
-    1.0 - 0.5 * Beta.regularizedBeta(xt, 0.5 * df, 0.5)
+    val tail = 0.5 * tPValue(t, df)
+    if (t > 0) 1.0 - tail else tail
   }
+
+  /** Two-sided p-value for a t-statistic, P(|T| > |t|), computed directly from
+    * the tail to retain precision for small p-values
+    */
+  def tPValue(t: Double, df: Double): Double =
+    Beta.regularizedBeta(df / (t * t + df), 0.5 * df, 0.5)
 
   /** The CDF of the f-distribution
     */
-  def fCDF(x: Double, d1: Double, d2: Double) = {
+  def fCDF(x: Double, d1: Double, d2: Double): Double = {
     val xt = x * d1 / (x * d1 + d2)
     Beta.regularizedBeta(xt, 0.5 * d1, 0.5 * d2)
   }
+
+  /** Upper-tail p-value for an F-statistic, P(F > x), computed directly from
+    * the tail to retain precision for small p-values
+    */
+  def fPValue(x: Double, d1: Double, d2: Double): Double =
+    Beta.regularizedBeta(d2 / (x * d1 + d2), 0.5 * d2, 0.5 * d1)
+
+  /** Two-sided p-value for a standard normal z-statistic, P(|Z| > |z|)
+    */
+  def zPValue(z: Double): Double =
+    breeze.numerics.erfc(math.abs(z) / math.sqrt(2.0))
 
   /** A very simple function for timing computations - not for general use
     */

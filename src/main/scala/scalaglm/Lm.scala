@@ -125,7 +125,7 @@ case class Lm(
 
   /** p-values for the regression coefficients
     */
-  lazy val p = t.map { 1.0 - tCDF(_, df) }.map { _ * 2 }
+  lazy val p = t.map(tPValue(_, df))
 
   /** The mean of the observations
     */
@@ -157,7 +157,7 @@ case class Lm(
 
   /** The p-value associated with the f-statistic
     */
-  lazy val pf = 1.0 - fCDF(f, k, df)
+  lazy val pf = fPValue(f, k, df)
 
   /** Prints a human-readable regression summary to the console
     */

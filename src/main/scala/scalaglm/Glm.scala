@@ -137,8 +137,7 @@ case class Glm(
 
   /** p-values for the regression coefficients
     */
-  lazy val p =
-    z.map(zi => 1.0 - Gaussian(0.0, 1.0).cdf(math.abs(zi))).map(_ * 2)
+  lazy val p = z.map(Utils.zPValue)
 
   /** Prints a human-readable regression summary to the console
     */
